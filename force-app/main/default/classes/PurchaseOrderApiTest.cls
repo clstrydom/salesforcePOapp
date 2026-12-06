@@ -40,6 +40,20 @@ private class PurchaseOrderApiTest {
 
         Map<String, Object> got = (Map<String, Object>) JSON.deserializeUntyped(call('GET', '/' + created.get('id'), null));
         Assert.areEqual('Draft', got.get('status'));
+
+        for (String v : new List<String>{ 'all', 'mine', 'toApprove' }) {
+            RestContext.request = null;
+            RestRequest req = new RestRequest();
+            req.requestURI = '/services/apexrest/v1/purchase-orders';
+            req.httpMethod = 'GET';
+            req.params.put('view', v);
+            RestContext.request = req;
+            RestContext.response = new RestResponse();
+            PurchaseOrderApi.doGet();
+            Assert.areEqual(200, RestContext.response.statusCode == null ? 200 : RestContext.response.statusCode);
+        }
+        String r = call('POST', '/' + created.get('id') + '/status', '{"status":"Cancelled"}');
+        Assert.isTrue(r.contains('Cancelled'), r);
     }
 
     @IsTest
@@ -50,7 +64,7 @@ private class PurchaseOrderApiTest {
         Assert.areEqual(400, RestContext.response.statusCode);
         call('POST', '', null);
         Assert.areEqual(400, RestContext.response.statusCode);
-        call('GET', '', null);
+        call('GET', '/a/b', null);
         Assert.areEqual(404, RestContext.response.statusCode);
 
         PurchasingTestData.useDefaultDoa();
