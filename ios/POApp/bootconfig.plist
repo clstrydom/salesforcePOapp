@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Defaults for the dev org's "PO Mobile" External Client App.
+	     project.yml SF_CONSUMER_KEY / SF_OAUTH_SCHEME override these at build time. -->
+	<key>remoteAccessConsumerKey</key>
+	<string>3MVG9FofAY6PhRtHnvXag9tCwJmUWJ9CaYxcWJNeByPSznEmhuHZIy_IERjqSqRONdQkVzJAfkJpTBOKMru2W</string>
+	<key>oauthRedirectURI</key>
+	<string>poapp://oauth/callback</string>
+	<key>oauthScopes</key>
+	<array>
+		<string>api</string>
+		<string>refresh_token</string>
+	</array>
+	<key>shouldAuthenticate</key>
+	<true/>
+</dict>
+</plist>

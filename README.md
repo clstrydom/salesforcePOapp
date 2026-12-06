@@ -16,6 +16,7 @@ on the same endpoints later.
 | Approvals | Approval process `PO_DOA_Approval` routed to `Approver__c`; trigger blocks approval by anyone whose DOA level is too low |
 | Apps | `Purchasing` (standard Lightning app: tabs, layouts, list views) and `Purchase Orders` (React UI bundle `purchaseOrders`) |
 | Access | Permission sets `Purchasing_User` and `Purchasing_Admin` |
+| Mobile | `ios/` SwiftUI app (Salesforce Mobile SDK), External Client App `PO_Mobile` for OAuth, see `ios/README.md` |
 | API | Apex REST `/services/apexrest/v1/purchase-orders/*` and `/v1/purchasing/*` (see class headers) |
 
 ### DOA tiers (defaults — edit in Setup › Custom Metadata Types › DOA Tier)
