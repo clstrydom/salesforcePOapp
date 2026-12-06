@@ -10,18 +10,20 @@ const links = [
   { to: '/doa', label: 'DOA Table' },
 ];
 
+const framed = typeof window !== 'undefined' && window.self !== window.top;
+
 export default function Layout() {
   const me = useLoad(api.me);
   return (
-    <div className="slds-scope" style={{ minHeight: '100vh', background: '#f3f3f3' }}>
+    <div className="slds-scope" style={{ minHeight: framed ? undefined : '100vh', background: '#f3f3f3' }}>
       <div className="slds-context-bar">
-        <div className="slds-context-bar__primary">
+        {!framed && <div className="slds-context-bar__primary">
           <div className="slds-context-bar__item slds-no-hover">
             <span className="slds-context-bar__label-action slds-context-bar__app-name">
               <span className="slds-truncate">Purchasing</span>
             </span>
           </div>
-        </div>
+        </div>}
         <nav className="slds-context-bar__secondary" role="navigation">
           <ul className="slds-grid">
             {links.map((l) => (

@@ -1,0 +1,10 @@
+.host {
+    position: relative;
+    min-height: 600px;
+}
+/* Let the frame grow to the guest's reported height instead of clipping. */
+.embed {
+    display: block;
+    height: auto;
+    min-height: calc(100vh - 140px);
+}

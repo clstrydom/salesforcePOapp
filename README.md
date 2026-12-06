@@ -14,7 +14,7 @@ on the same endpoints later.
 | Line items | `PO_Line_Item__c` (master-detail to PO, optional `Product2`, qty, UoM, unit price, line total, qty received) |
 | DOA table | `DOA_Tier__mdt` (5 tiers, editable in Setup), `User.DOA_Level__c`, `DOA_Setting__mdt.Default.Allow_Self_Approval__c` |
 | Approvals | Approval process `PO_DOA_Approval` routed to `Approver__c`; trigger blocks approval by anyone whose DOA level is too low |
-| Apps | `Purchasing` (standard Lightning app: tabs, layouts, list views) and `Purchase Orders` (React UI bundle `purchaseOrders`) |
+| Apps | `Purchasing` Lightning app. Its first tab, **PO Workspace**, hosts the React UI bundle `purchaseOrders` inside Lightning (LWC `purchaseOrdersHost` + `<lightning-ui-embedding>`), so the Salesforce header and nav stay visible. Object tabs, layouts and list views are there too. |
 | Access | Permission sets `Purchasing_User` and `Purchasing_Admin` |
 | API | Apex REST `/services/apexrest/v1/purchase-orders/*` and `/v1/purchasing/*` (see class headers) |
 
@@ -53,6 +53,7 @@ sf apex run -o <alias> -f scripts/apex/sample-data.apex   # optional sample data
 # React UI (build first: dist/ is what gets deployed)
 cd force-app/main/default/uiBundles/purchaseOrders && npm install && npm run build && cd -
 sf project deploy start --source-dir force-app/main/default/uiBundles -o <alias>
+scripts/setup-csp.sh <alias>   # trusts this org's *.my.salesforce.app origin so the PO Workspace tab can frame the React app
 ```
 
 Requires API 67.0+ (Summer '26) and a Hyperforce org for the React UI bundle.

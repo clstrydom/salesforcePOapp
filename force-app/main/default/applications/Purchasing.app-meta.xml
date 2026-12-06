@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
     <brand><headerColor>#0B5CAB</headerColor><shouldOverrideOrgTheme>false</shouldOverrideOrgTheme></brand>
-    <description>Raise, approve and track purchase orders with suppliers.</description>
+    <description>Raise, approve and track purchase orders with suppliers. The PO Workspace tab hosts the React UI.</description>
     <formFactors>Small</formFactors>
     <formFactors>Large</formFactors>
     <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
     <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
     <label>Purchasing</label>
     <navType>Standard</navType>
-    <tabs>standard-home</tabs>
+    <tabs>Purchase_Orders_Workspace</tabs>
     <tabs>Purchase_Order__c</tabs>
     <tabs>Supplier__c</tabs>
     <tabs>standard-Product2</tabs>
