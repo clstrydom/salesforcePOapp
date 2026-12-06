@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Email_Or_Phone</fullName>
+    <active>true</active>
+    <description></description>
+    <errorConditionFormula><![CDATA[AND(ISBLANK(Email__c), ISBLANK(Phone__c))]]></errorConditionFormula>
+    
+    <errorMessage>Enter an email or phone number for the supplier.</errorMessage>
+</ValidationRule>

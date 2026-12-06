@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Supplier_Required</fullName>
+    <active>true</active>
+    <description></description>
+    <errorConditionFormula><![CDATA[ISBLANK(Supplier__c)]]></errorConditionFormula>
+    <errorDisplayField>Supplier__c</errorDisplayField>
+    <errorMessage>Select a supplier.</errorMessage>
+</ValidationRule>

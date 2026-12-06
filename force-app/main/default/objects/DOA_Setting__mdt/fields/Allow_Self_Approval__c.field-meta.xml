@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Allow_Self_Approval__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>If true, a requester with enough DOA may be routed their own PO when nobody else qualifies, and may approve it. Turn off in production for segregation of duties.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Allow Self Approval</label>
+    <type>Checkbox</type>
+</CustomField>
