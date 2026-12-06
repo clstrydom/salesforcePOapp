@@ -1,3 +1,7 @@
+// Registers the ui-embedding bootstrap listener so the app can be hosted by
+// <lightning-ui-embedding> (PO Workspace tab). Harmless when opened directly.
+import '@salesforce/platform-sdk/ui-embedding';
+import { getViewSDK } from '@salesforce/platform-sdk';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
@@ -30,6 +34,11 @@ const router = createBrowserRouter(
   ],
   { basename }
 );
+
+if (window.self !== window.top) {
+  // Completes the handshake with the Lightning host (auto-resize, theming).
+  void getViewSDK().catch(() => undefined);
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

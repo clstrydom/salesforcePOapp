@@ -1,5 +1,8 @@
 <template>
     <div class="host">
+        <template lwc:if={embedError}>
+            <div class="slds-notify slds-notify_alert slds-alert_error" role="alert">Could not load the Purchase Orders app: {embedError}</div>
+        </template>
         <template lwc:if={src}>
             <lightning-ui-embedding
                 class="embed"

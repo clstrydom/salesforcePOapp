@@ -56,6 +56,8 @@ sf project deploy start --source-dir force-app/main/default/uiBundles -o <alias>
 scripts/setup-csp.sh <alias>   # trusts this org's *.my.salesforce.app origin so the PO Workspace tab can frame the React app
 ```
 
+The React bundle is served at `https://<mydomain>--c.<...>.my.salesforce.app/app/c__Purchase_Orders_React` (the path uses the CustomApplication name `Purchase_Orders_React`, which must exist for the bundle to be served).
+
 Requires API 67.0+ (Summer '26) and a Hyperforce org for the React UI bundle.
 
 ## Assumptions
