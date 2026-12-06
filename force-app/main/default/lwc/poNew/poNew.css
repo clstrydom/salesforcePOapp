@@ -1,0 +1,5 @@
+:host { display: block; position: relative; }
+.line { background: var(--slds-g-color-neutral-base-95, #fafaf9); }
+.doa { display: inline-flex; align-items: center; padding: 0.5rem 0.75rem; border-radius: 0.25rem; }
+.doa_ok { background: var(--slds-g-color-success-container-1, #ebf7e6); }
+.doa_warn { background: var(--slds-g-color-warning-container-1, #fef1ee); }

@@ -8,7 +8,7 @@
     <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
     <label>Purchasing</label>
     <navType>Standard</navType>
-    <tabs>Purchase_Orders_Workspace</tabs>
+    <tabs>Purchasing_Workspace</tabs>
     <tabs>Purchase_Order__c</tabs>
     <tabs>Supplier__c</tabs>
     <tabs>standard-Product2</tabs>

@@ -1,0 +1,6 @@
+:host { display: block; position: relative; }
+lightning-badge { margin-left: 0.5rem; vertical-align: middle; }
+.badge_warning { background: var(--slds-g-color-warning-base-60, #fe9339); color: #000; }
+.badge_success { background: var(--slds-g-color-success-base-50, #2e844a); color: #fff; }
+.badge_error { background: var(--slds-g-color-error-base-40, #ba0517); color: #fff; }
+.badge_inverse { background: #0b5cab; color: #fff; }

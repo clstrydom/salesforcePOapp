@@ -1,9 +1,9 @@
 # Salesforce Purchase Order app
 
 SFDX project for a purchase order app with supplier links, line items and
-Delegation of Authority (DOA) approvals, plus a React UI that runs inside
-Salesforce (Salesforce Multi-Framework). Built API-first so an iOS app can sit
-on the same endpoints later.
+Delegation of Authority (DOA) approvals, with a Lightning Web Component (LWC)
+workspace in Salesforce. Built API-first so the iOS app uses the same Apex
+REST endpoints.
 
 ## What's in it
 
@@ -14,9 +14,9 @@ on the same endpoints later.
 | Line items | `PO_Line_Item__c` (master-detail to PO, optional `Product2`, qty, UoM, unit price, line total, qty received) |
 | DOA table | `DOA_Tier__mdt` (5 tiers, editable in Setup), `User.DOA_Level__c`, `DOA_Setting__mdt.Default.Allow_Self_Approval__c` |
 | Approvals | Approval process `PO_DOA_Approval` routed to `Approver__c`; trigger blocks approval by anyone whose DOA level is too low |
-| Apps | `Purchasing` Lightning app. Its first tab, **PO Workspace**, hosts the React UI bundle `purchaseOrders` inside Lightning (LWC `purchaseOrdersHost` + `<lightning-ui-embedding>`), so the Salesforce header and nav stay visible. Object tabs, layouts and list views are there too. |
+| Apps | `Purchasing` Lightning app. Its first tab, **PO Workspace** (`Purchasing_Workspace`, LWC `poWorkspace`), has PO lists, My Approvals, New PO with searchable supplier/product lookups (`lightning-record-picker`), a PO detail view with approve/reject, and the DOA table. Object tabs, layouts and list views are there too. |
 | Access | Permission sets `Purchasing_User` and `Purchasing_Admin` |
-| API | Apex REST `/services/apexrest/v1/purchase-orders/*` and `/v1/purchasing/*` (see class headers) |
+| API | Apex REST `/services/apexrest/v1/purchase-orders/*` and `/v1/purchasing/*` (see class headers; suppliers/products take `?q=&limit=` for type-ahead). LWCs call `PoWorkspaceController`, which wraps the same code. |
 
 ### DOA tiers (defaults — edit in Setup › Custom Metadata Types › DOA Tier)
 
@@ -50,15 +50,9 @@ sf project deploy start --source-dir force-app --target-org <alias> --test-level
 sf org assign permset -n Purchasing_Admin -o <alias>
 sf apex run -o <alias> -f scripts/apex/sample-data.apex   # optional sample data, sets your DOA level to 5
 
-# React UI (build first: dist/ is what gets deployed)
-cd force-app/main/default/uiBundles/purchaseOrders && npm install && npm run build && cd -
-sf project deploy start --source-dir force-app/main/default/uiBundles -o <alias>
-scripts/setup-csp.sh <alias>   # trusts this org's *.my.salesforce.app origin so the PO Workspace tab can frame the React app
 ```
 
-The React bundle is served at `https://<mydomain>--c.<...>.my.salesforce.app/app/c__Purchase_Orders_React` (the path uses the CustomApplication name `Purchase_Orders_React`, which must exist for the bundle to be served).
-
-Requires API 67.0+ (Summer '26) and a Hyperforce org for the React UI bundle.
+Requires API 67.0+.
 
 ## Assumptions
 
