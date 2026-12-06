@@ -13,7 +13,9 @@ top of the same Apex REST API as the React UI.
 
 ## Build
 
-Needs macOS with Xcode 15.4+ and XcodeGen (`brew install xcodegen`).
+Open `ios/POApp.xcodeproj` in Xcode 16+, pick an iPhone simulator and press Cmd-R.
+The project is committed, so XcodeGen is optional. To regenerate it from
+`project.yml` instead (adds the consumer-key build script for other orgs):
 
 ```bash
 cd ios
