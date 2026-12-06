@@ -1,11 +1,13 @@
 /**
  * REST API for purchase orders, intended for the iOS app and the React UI.
  *
+ *   GET  /services/apexrest/v1/purchase-orders?view=all|mine|toApprove   list (summary, no lines)
  *   GET  /services/apexrest/v1/purchase-orders/{id}          PO with lines, DOA info and approval state
  *   POST /services/apexrest/v1/purchase-orders               create a PO with lines in one call (idempotent by externalId)
  *   POST /services/apexrest/v1/purchase-orders/{id}/submit   submit for DOA approval   body: {"comments": "..."}
  *   POST /services/apexrest/v1/purchase-orders/{id}/approve  approve the pending step  body: {"comments": "..."}
  *   POST /services/apexrest/v1/purchase-orders/{id}/reject   reject the pending step   body: {"comments": "..."}
+ *   POST /services/apexrest/v1/purchase-orders/{id}/status   manual status move        body: {"status": "Ordered"}
  *
  * Errors come back as HTTP 400/404 with {"errorCode": "...", "message": "..."}.
  */
@@ -53,6 +55,7 @@ global with sharing class PurchaseOrderApi {
 
     global class ActionBody {
         public String comments;
+        public String status;
     }
 
     public class ApiException extends Exception {
@@ -81,7 +84,9 @@ global with sharing class PurchaseOrderApi {
         try {
             List<String> parts = pathParts();
             Object body;
-            if (method == 'GET' && parts.size() == 1) {
+            if (method == 'GET' && parts.isEmpty()) {
+                body = listOrders(RestContext.request.params.get('view'));
+            } else if (method == 'GET' && parts.size() == 1) {
                 body = load(parts[0]);
             } else if (method == 'POST' && parts.isEmpty()) {
                 body = create(readBody());
@@ -90,6 +95,8 @@ global with sharing class PurchaseOrderApi {
                 ActionBody ab = readAction();
                 if (parts[1] == 'submit') {
                     body = submit(parts[0], ab.comments);
+                } else if (parts[1] == 'status') {
+                    body = setStatus(parts[0], ab.status);
                 } else if (parts[1] == 'approve' || parts[1] == 'reject') {
                     body = decide(parts[0], parts[1] == 'approve' ? 'Approve' : 'Reject', ab.comments);
                 } else {
@@ -236,6 +243,65 @@ global with sharing class PurchaseOrderApi {
             throw new ApiException(400, 'APPROVAL_FAILED', r.getErrors()[0].getMessage());
         }
         return load(poId);
+    }
+
+    /** Manual lifecycle moves (Ordered, Partially Received, Received, Cancelled, Draft from Rejected). */
+    public static PurchaseOrderDto setStatus(Id poId, String status) {
+        if (String.isBlank(status)) {
+            throw new ApiException(400, 'BAD_REQUEST', 'status is required.');
+        }
+        update new Purchase_Order__c(Id = poId, Status__c = status);
+        return load(poId);
+    }
+
+    public static List<PurchaseOrderDto> listOrders(String view) {
+        Id me = UserInfo.getUserId();
+        List<Purchase_Order__c> rows;
+        if (view == 'toApprove') {
+            Set<Id> ids = new Set<Id>();
+            for (ProcessInstanceWorkitem wi : [
+                SELECT ProcessInstance.TargetObjectId FROM ProcessInstanceWorkitem
+                WHERE ActorId = :me AND ProcessInstance.Status = 'Pending'
+            ]) {
+                ids.add(wi.ProcessInstance.TargetObjectId);
+            }
+            rows = [SELECT Id, Name, Supplier__c, Supplier__r.Name, Status__c, Order_Date__c, Expected_Delivery_Date__c,
+                        Total_Amount__c, DOA_Tier__c, Required_DOA_Level__c, Approver__c, Approver__r.Name,
+                        Requested_By__c, Requested_By__r.Name, Submitted_Date__c
+                    FROM Purchase_Order__c WHERE Id IN :ids ORDER BY Submitted_Date__c ASC LIMIT 200];
+        } else if (view == 'mine') {
+            rows = [SELECT Id, Name, Supplier__c, Supplier__r.Name, Status__c, Order_Date__c, Expected_Delivery_Date__c,
+                        Total_Amount__c, DOA_Tier__c, Required_DOA_Level__c, Approver__c, Approver__r.Name,
+                        Requested_By__c, Requested_By__r.Name, Submitted_Date__c
+                    FROM Purchase_Order__c WHERE Requested_By__c = :me OR OwnerId = :me
+                    ORDER BY CreatedDate DESC LIMIT 200];
+        } else {
+            rows = [SELECT Id, Name, Supplier__c, Supplier__r.Name, Status__c, Order_Date__c, Expected_Delivery_Date__c,
+                        Total_Amount__c, DOA_Tier__c, Required_DOA_Level__c, Approver__c, Approver__r.Name,
+                        Requested_By__c, Requested_By__r.Name, Submitted_Date__c
+                    FROM Purchase_Order__c ORDER BY CreatedDate DESC LIMIT 200];
+        }
+        List<PurchaseOrderDto> out = new List<PurchaseOrderDto>();
+        for (Purchase_Order__c po : rows) {
+            PurchaseOrderDto d = new PurchaseOrderDto();
+            d.id = po.Id;
+            d.name = po.Name;
+            d.supplierId = po.Supplier__c;
+            d.supplierName = po.Supplier__r?.Name;
+            d.status = po.Status__c;
+            d.orderDate = po.Order_Date__c;
+            d.expectedDeliveryDate = po.Expected_Delivery_Date__c;
+            d.totalAmount = po.Total_Amount__c;
+            d.doaTier = po.DOA_Tier__c;
+            d.requiredDoaLevel = po.Required_DOA_Level__c == null ? null : po.Required_DOA_Level__c.intValue();
+            d.approverId = po.Approver__c;
+            d.approverName = po.Approver__r?.Name;
+            d.requestedById = po.Requested_By__c;
+            d.requestedByName = po.Requested_By__r?.Name;
+            d.submittedDate = po.Submitted_Date__c;
+            out.add(d);
+        }
+        return out;
     }
 
     private static Id pendingWorkItem(Id poId) {

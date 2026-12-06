@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>Purchase Orders</masterLabel>
+    <description>React UI for raising, approving and tracking purchase orders with DOA-based approvals.</description>
+    <isActive>true</isActive>
+    <version>1</version>
+</UIBundle>
