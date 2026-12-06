@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Product__c</fullName>
+    <description>Optional catalogue product. If set, Description and Unit Price default from the product / standard price book.</description>
+    <label>Product</label>
+    
+    <deleteConstraint>SetNull</deleteConstraint><referenceTo>Product2</referenceTo><relationshipLabel>PO Line Items</relationshipLabel><relationshipName>PO_Line_Items</relationshipName><required>false</required><type>Lookup</type>
+</CustomField>

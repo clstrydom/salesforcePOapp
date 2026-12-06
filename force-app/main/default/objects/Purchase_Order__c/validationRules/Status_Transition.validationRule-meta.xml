@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status_Transition</fullName>
+    <active>true</active>
+    <description>Field updates from the approval process bypass validation rules, so only manual edits are checked here.</description>
+    <errorConditionFormula><![CDATA[OR(
+  AND(ISNEW(), NOT(ISPICKVAL(Status__c, "Draft"))),
+  AND(NOT(ISNEW()), ISCHANGED(Status__c), OR(
+    ISPICKVAL(Status__c, "Submitted"),
+    ISPICKVAL(Status__c, "Approved"),
+    ISPICKVAL(Status__c, "Rejected"),
+    AND(ISPICKVAL(Status__c, "Draft"), NOT(ISPICKVAL(PRIORVALUE(Status__c), "Rejected"))),
+    AND(ISPICKVAL(Status__c, "Ordered"), NOT(ISPICKVAL(PRIORVALUE(Status__c), "Approved"))),
+    AND(OR(ISPICKVAL(Status__c, "Partially Received"), ISPICKVAL(Status__c, "Received")),
+        NOT(OR(ISPICKVAL(PRIORVALUE(Status__c), "Ordered"), ISPICKVAL(PRIORVALUE(Status__c), "Partially Received")))),
+    AND(ISPICKVAL(Status__c, "Cancelled"), OR(ISPICKVAL(PRIORVALUE(Status__c), "Received"), ISPICKVAL(PRIORVALUE(Status__c), "Submitted")))
+  ))
+)]]></errorConditionFormula>
+    <errorDisplayField>Status__c</errorDisplayField>
+    <errorMessage>Invalid status change. New POs start as Draft; Submitted/Approved/Rejected are set by the approval process; then Approved > Ordered > Partially Received > Received. Draft is only allowed again from Rejected.</errorMessage>
+</ValidationRule>

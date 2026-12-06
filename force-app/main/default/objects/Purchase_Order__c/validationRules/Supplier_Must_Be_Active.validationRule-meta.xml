@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Supplier_Must_Be_Active</fullName>
+    <active>true</active>
+    <description></description>
+    <errorConditionFormula><![CDATA[AND(OR(ISNEW(), ISCHANGED(Supplier__c)), NOT(ISBLANK(Supplier__c)), NOT(Supplier__r.Active__c))]]></errorConditionFormula>
+    <errorDisplayField>Supplier__c</errorDisplayField>
+    <errorMessage>This supplier is inactive.</errorMessage>
+</ValidationRule>

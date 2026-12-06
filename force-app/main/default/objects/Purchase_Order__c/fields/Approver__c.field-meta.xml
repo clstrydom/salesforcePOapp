@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Approver__c</fullName>
+    <description>Set automatically on save: first user up the requester's manager chain (then any active user) whose DOA level covers the PO.</description>
+    <label>Approver</label>
+    <trackHistory>true</trackHistory>
+    <deleteConstraint>SetNull</deleteConstraint><referenceTo>User</referenceTo><relationshipLabel>Purchase Orders To Approve</relationshipLabel><relationshipName>Purchase_Orders_To_Approve</relationshipName><required>false</required><type>Lookup</type>
+</CustomField>
