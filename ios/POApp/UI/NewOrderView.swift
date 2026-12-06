@@ -28,20 +28,13 @@ struct NewOrderView: View {
         NavigationStack {
             Form {
                 Section("Supplier") {
-                    NavigationLink {
-                        SupplierPicker(suppliers: session.suppliers, selection: $supplier)
-                    } label: {
-                        if let supplier {
-                            VStack(alignment: .leading) {
-                                Text(supplier.name)
-                                if let detail = [supplier.code, supplier.location].compactMap({ $0 }).joined(separator: " · ").nilIfEmpty {
-                                    Text(detail).font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                        } else {
-                            Text("Choose a supplier").foregroundStyle(.secondary)
-                        }
-                    }
+                    TypeaheadField(
+                        placeholder: "Search suppliers",
+                        items: session.suppliers,
+                        selection: $supplier,
+                        searchText: { [$0.name, $0.code, $0.city, $0.country].compactMap { $0 }.joined(separator: " ") },
+                        title: \.name,
+                        subtitle: { [$0.code, $0.location, $0.paymentTerms].compactMap { $0 }.joined(separator: " · ") })
                 }
 
                 Section {
@@ -55,7 +48,7 @@ struct NewOrderView: View {
                 } header: {
                     Text("Line items")
                 } footer: {
-                    Text("Pick a product to fill in its list price, or type a description.")
+                    Text("Search for a product to fill in its list price, or leave it blank and type a description.")
                 }
 
                 Section("Total") {
@@ -176,15 +169,20 @@ private struct LineEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Picker("Product", selection: Binding(
-                get: { line.product?.id ?? "" },
-                set: { id in
-                    line.product = products.first { $0.id == id }
-                    if let price = line.product?.unitPrice { line.unitPrice = price }
-                })) {
-                Text("None (free text)").tag("")
-                ForEach(products) { p in Text(p.name).tag(p.id) }
-            }
+            TypeaheadField(
+                placeholder: "Search products (or leave blank)",
+                items: products,
+                selection: Binding(
+                    get: { line.product },
+                    set: { product in
+                        line.product = product
+                        if let price = product?.unitPrice { line.unitPrice = price }
+                    }),
+                searchText: { [$0.name, $0.code].compactMap { $0 }.joined(separator: " ") },
+                title: \.name,
+                subtitle: { p in
+                    [p.code, p.unitPrice.map { Fmt.money($0) }].compactMap { $0 }.joined(separator: " · ")
+                })
             TextField(line.product == nil ? "Description" : "Description (optional)", text: $line.description)
             HStack {
                 TextField("Qty", value: $line.quantity, format: .number)
@@ -206,50 +204,6 @@ private struct LineEditor: View {
             }
         }
         .padding(.vertical, 4)
-    }
-}
-
-/// Searchable list of active suppliers.
-struct SupplierPicker: View {
-    let suppliers: [Supplier]
-    @Binding var selection: Supplier?
-    @Environment(\.dismiss) private var dismiss
-    @State private var search = ""
-
-    private var filtered: [Supplier] {
-        let term = search.trimmed
-        guard !term.isEmpty else { return suppliers }
-        return suppliers.filter {
-            $0.name.localizedCaseInsensitiveContains(term)
-                || ($0.code ?? "").localizedCaseInsensitiveContains(term)
-                || ($0.city ?? "").localizedCaseInsensitiveContains(term)
-        }
-    }
-
-    var body: some View {
-        List(filtered) { s in
-            Button {
-                selection = s
-                dismiss()
-            } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(s.name).foregroundStyle(.primary)
-                        Text([s.code, s.location, s.paymentTerms].compactMap { $0 }.joined(separator: " · "))
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    if s.id == selection?.id { Image(systemName: "checkmark").foregroundStyle(.tint) }
-                }
-            }
-        }
-        .overlay {
-            if suppliers.isEmpty {
-                ContentUnavailableView("No active suppliers", systemImage: "building.2")
-            }
-        }
-        .searchable(text: $search, prompt: "Name, code or city")
-        .navigationTitle("Supplier")
     }
 }
 
