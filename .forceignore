@@ -1,0 +1,4 @@
+**/node_modules/**
+**/.eslintrc.json
+**/jsconfig.json
+**/__tests__/**

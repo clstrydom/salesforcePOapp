@@ -1,0 +1,14 @@
+<template>
+    <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+        <template lwc:if={rows}>
+            <h3 class="slds-text-heading_small slds-m-vertical_small">Delegation of Authority (DOA) table</h3>
+            <lightning-datatable key-field="level" data={rows} columns={tierColumns} hide-checkbox-column></lightning-datatable>
+            <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
+                Admins edit tiers in Setup › Custom Metadata Types › DOA Tier, and each person's level on their user record (DOA Level).
+            </p>
+            <h3 class="slds-text-heading_small slds-m-top_large slds-m-bottom_small">People with approval authority</h3>
+            <lightning-datatable key-field="id" data={users} columns={userColumns} hide-checkbox-column></lightning-datatable>
+        </template>
+        <template lwc:elseif={error}><p class="slds-text-color_error">{error}</p></template>
+    </div>
+</template>

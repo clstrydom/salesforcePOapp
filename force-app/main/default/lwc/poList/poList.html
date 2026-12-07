@@ -1,0 +1,26 @@
+<template>
+    <div class="slds-is-relative" style="min-height: 6rem">
+        <template lwc:if={loading}><lightning-spinner size="small" alternative-text="Loading"></lightning-spinner></template>
+        <template lwc:if={error}>
+            <div class="slds-text-color_error slds-p-around_small">{error}</div>
+        </template>
+        <template lwc:if={isEmpty}>
+            <div class="slds-illustration slds-illustration_small slds-p-around_large slds-text-align_center slds-text-color_weak">
+                {emptyText}
+            </div>
+        </template>
+        <template lwc:if={hasRows}>
+            <lightning-datatable
+                key-field="id"
+                data={rows}
+                columns={columns}
+                hide-checkbox-column
+                onrowaction={handleRowAction}
+                default-sort-direction="desc"
+                sorted-by={sortedBy}
+                sorted-direction={sortDirection}
+                onsort={handleSort}
+            ></lightning-datatable>
+        </template>
+    </div>
+</template>

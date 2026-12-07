@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Supplier_Locked_After_Submit</fullName>
+    <active>true</active>
+    <description></description>
+    <errorConditionFormula><![CDATA[AND(ISCHANGED(Supplier__c), NOT(OR(ISPICKVAL(PRIORVALUE(Status__c), "Draft"), ISPICKVAL(PRIORVALUE(Status__c), "Rejected"))))]]></errorConditionFormula>
+    <errorDisplayField>Supplier__c</errorDisplayField>
+    <errorMessage>The supplier cannot be changed once the PO has been submitted.</errorMessage>
+</ValidationRule>

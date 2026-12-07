@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Approved_By__c</fullName>
+    <description>User who gave final approval (stamped by trigger).</description>
+    <label>Approved By</label>
+    
+    <deleteConstraint>SetNull</deleteConstraint><referenceTo>User</referenceTo><relationshipLabel>Purchase Orders Approved</relationshipLabel><relationshipName>Purchase_Orders_Approved</relationshipName><required>false</required><type>Lookup</type>
+</CustomField>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ApprovalProcess xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <allowRecall>true</allowRecall>
+    <allowedSubmitters><type>owner</type></allowedSubmitters>
+    <allowedSubmitters><type>creator</type></allowedSubmitters>
+    <approvalPageFields>
+        <field>Name</field><field>Supplier__c</field><field>Total_Amount__c</field><field>DOA_Tier__c</field><field>Requested_By__c</field><field>Expected_Delivery_Date__c</field><field>Notes__c</field>
+    </approvalPageFields>
+    <approvalStep>
+        <allowDelegate>false</allowDelegate>
+        <assignedApprover>
+            <approver><name>Approver__c</name><type>relatedUserField</type></approver>
+            <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
+        </assignedApprover>
+        <description>Routed to the PO's Approver, who is chosen automatically from the DOA table. A trigger also blocks approval by anyone whose DOA level is too low.</description>
+        <label>DOA Approval</label>
+        <name>DOA_Approval</name>
+    </approvalStep>
+    <description>Single-step approval routed by Delegation of Authority. Approver__c is set on save to a user whose User.DOA_Level__c covers the PO's tier.</description>
+    <enableMobileDeviceAccess>true</enableMobileDeviceAccess>
+    <entryCriteria>
+        <formula>AND(Line_Item_Count__c &gt; 0, NOT(ISBLANK(Approver__c)), OR(ISPICKVAL(Status__c, &quot;Draft&quot;), ISPICKVAL(Status__c, &quot;Rejected&quot;)))</formula>
+    </entryCriteria>
+    <finalApprovalActions><action><name>PO_Status_Approved</name><type>FieldUpdate</type></action><action><name>PO_Stamp_Approved_Date</name><type>FieldUpdate</type></action></finalApprovalActions>
+    <finalApprovalRecordLock>false</finalApprovalRecordLock>
+    <finalRejectionActions><action><name>PO_Status_Rejected</name><type>FieldUpdate</type></action></finalRejectionActions>
+    <finalRejectionRecordLock>false</finalRejectionRecordLock>
+    <initialSubmissionActions><action><name>PO_Status_Submitted</name><type>FieldUpdate</type></action><action><name>PO_Stamp_Submitted_Date</name><type>FieldUpdate</type></action></initialSubmissionActions>
+    <label>PO DOA Approval</label>
+    <processOrder>1</processOrder>
+    <recallActions><action><name>PO_Status_Draft</name><type>FieldUpdate</type></action></recallActions>
+    <recordEditability>AdminOnly</recordEditability>
+    <showApprovalHistory>true</showApprovalHistory>
+</ApprovalProcess>

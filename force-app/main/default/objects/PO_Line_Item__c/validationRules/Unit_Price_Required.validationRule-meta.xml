@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Unit_Price_Required</fullName>
+    <active>true</active>
+    <description></description>
+    <errorConditionFormula><![CDATA[OR(ISBLANK(Unit_Price__c), Unit_Price__c < 0)]]></errorConditionFormula>
+    <errorDisplayField>Unit_Price__c</errorDisplayField>
+    <errorMessage>Enter a unit price of zero or more (it defaults from the product price book when a product is chosen).</errorMessage>
+</ValidationRule>

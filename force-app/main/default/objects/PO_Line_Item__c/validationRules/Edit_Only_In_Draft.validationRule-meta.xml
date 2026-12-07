@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Edit_Only_In_Draft</fullName>
+    <active>true</active>
+    <description></description>
+    <errorConditionFormula><![CDATA[AND(
+  NOT(OR(ISPICKVAL(Purchase_Order__r.Status__c, "Draft"), ISPICKVAL(Purchase_Order__r.Status__c, "Rejected"))),
+  OR(ISNEW(), ISCHANGED(Quantity__c), ISCHANGED(Unit_Price__c), ISCHANGED(Product__c), ISCHANGED(Description__c))
+)]]></errorConditionFormula>
+    
+    <errorMessage>Line items can only be added or changed while the PO is Draft or Rejected. (Quantity Received can still be updated.)</errorMessage>
+</ValidationRule>

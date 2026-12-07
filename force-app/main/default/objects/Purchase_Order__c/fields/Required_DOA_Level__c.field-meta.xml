@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Required_DOA_Level__c</fullName>
+    <description>Set automatically from the DOA table based on Total Amount.</description>
+    <label>Required DOA Level</label>
+    
+    <precision>2</precision><required>false</required><scale>0</scale><type>Number</type>
+</CustomField>

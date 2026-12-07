@@ -1,0 +1,51 @@
+<template>
+    <div class="slds-p-around_small">
+        <div class="slds-page-header slds-page-header_object-home slds-m-bottom_small">
+            <div class="slds-page-header__row">
+                <div class="slds-page-header__col-title">
+                    <div class="slds-media">
+                        <div class="slds-media__figure">
+                            <lightning-icon icon-name="custom:custom18" size="medium" alternative-text="Purchase orders"></lightning-icon>
+                        </div>
+                        <div class="slds-media__body">
+                            <div class="slds-page-header__name">
+                                <div class="slds-page-header__name-title">
+                                    <h1><span class="slds-page-header__title slds-truncate">Purchasing</span></h1>
+                                </div>
+                            </div>
+                            <p class="slds-page-header__name-meta">{subtitle}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="slds-page-header__col-actions">
+                    <lightning-button variant="brand" label="New PO" icon-name="utility:add" onclick={handleNew}></lightning-button>
+                </div>
+            </div>
+        </div>
+
+        <template lwc:if={selectedId}>
+            <c-po-detail record-id={selectedId} show-back onback={handleBack} onchanged={handleChanged}></c-po-detail>
+        </template>
+        <template lwc:else>
+            <lightning-card>
+                <lightning-tabset active-tab-value={activeTab} variant="scoped">
+                    <lightning-tab label="Purchase Orders" value="all" onactive={handleTab}>
+                        <c-po-list view="all" refresh-key={refreshKey} onopen={handleOpen}></c-po-list>
+                    </lightning-tab>
+                    <lightning-tab label={approvalsLabel} value="toApprove" onactive={handleTab}>
+                        <c-po-list view="toApprove" refresh-key={refreshKey} onopen={handleOpen} onloaded={handleApprovalsLoaded}></c-po-list>
+                    </lightning-tab>
+                    <lightning-tab label="My POs" value="mine" onactive={handleTab}>
+                        <c-po-list view="mine" refresh-key={refreshKey} onopen={handleOpen}></c-po-list>
+                    </lightning-tab>
+                    <lightning-tab label="New PO" value="new" onactive={handleTab}>
+                        <c-po-new oncreated={handleCreated}></c-po-new>
+                    </lightning-tab>
+                    <lightning-tab label="DOA Table" value="doa" onactive={handleTab}>
+                        <c-po-doa-table></c-po-doa-table>
+                    </lightning-tab>
+                </lightning-tabset>
+            </lightning-card>
+        </template>
+    </div>
+</template>

@@ -1,0 +1,97 @@
+<template>
+    <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+        <template lwc:if={error}>
+            <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">{error}</div>
+        </template>
+
+        <h3 class="slds-text-heading_small slds-m-vertical_small">Order details</h3>
+        <lightning-layout multiple-rows pull-to-boundary="small">
+            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+                <lightning-record-picker
+                    label="Supplier"
+                    placeholder="Search suppliers by name or code…"
+                    object-api-name="Supplier__c"
+                    required
+                    display-info={supplierDisplay}
+                    matching-info={supplierMatching}
+                    filter={supplierFilter}
+                    value={supplierId}
+                    onchange={handleSupplier}
+                ></lightning-record-picker>
+            </lightning-layout-item>
+            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+                <lightning-input type="date" label="Expected delivery" value={expected} onchange={handleExpected}></lightning-input>
+            </lightning-layout-item>
+            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+                <lightning-textarea label="Delivery address" value={address} onchange={handleAddress}></lightning-textarea>
+            </lightning-layout-item>
+            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+                <lightning-textarea label="Notes" value={notes} onchange={handleNotes}></lightning-textarea>
+            </lightning-layout-item>
+        </lightning-layout>
+
+        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-end slds-m-top_medium slds-m-bottom_x-small">
+            <h3 class="slds-text-heading_small">Line items</h3>
+            <lightning-button label="Add line" icon-name="utility:add" onclick={addLine}></lightning-button>
+        </div>
+
+        <template for:each={lines} for:item="l" for:index="i">
+            <div key={l.key} class="slds-box slds-box_x-small slds-m-bottom_x-small line">
+                <lightning-layout pull-to-boundary="small" vertical-align="end" multiple-rows>
+                    <lightning-layout-item size="12" large-device-size="3" padding="horizontal-small">
+                        <lightning-record-picker
+                            label="Product"
+                            placeholder="Search products…"
+                            object-api-name="Product2"
+                            display-info={productDisplay}
+                            matching-info={productMatching}
+                            filter={productFilter}
+                            value={l.productId}
+                            data-key={l.key}
+                            onchange={handleProduct}
+                        ></lightning-record-picker>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="12" large-device-size="3" padding="horizontal-small">
+                        <lightning-input label="Description" value={l.description} data-key={l.key} data-field="description" onchange={handleField}></lightning-input>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="4" large-device-size="1" padding="horizontal-small">
+                        <lightning-input type="number" label="Qty" min="0.01" step="0.01" value={l.quantity} data-key={l.key} data-field="quantity" onchange={handleField}></lightning-input>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="4" large-device-size="1" padding="horizontal-small">
+                        <lightning-combobox label="Unit" options={uomOptions} value={l.unitOfMeasure} data-key={l.key} data-field="unitOfMeasure" onchange={handleField}></lightning-combobox>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="4" large-device-size="2" padding="horizontal-small">
+                        <lightning-input type="number" label="Unit price" formatter="currency" step="0.01" min="0" value={l.unitPrice} data-key={l.key} data-field="unitPrice" onchange={handleField}></lightning-input>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="10" large-device-size="1" padding="horizontal-small">
+                        <div class="slds-form-element">
+                            <span class="slds-form-element__label">Line total</span>
+                            <div class="slds-form-element__static slds-p-top_xx-small">
+                                <lightning-formatted-number value={l.total} format-style="currency"></lightning-formatted-number>
+                            </div>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="2" large-device-size="1" padding="horizontal-small" class="slds-text-align_right">
+                        <lightning-button-icon icon-name="utility:delete" variant="border-filled" alternative-text="Remove line" data-key={l.key} disabled={singleLine} onclick={removeLine}></lightning-button-icon>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </div>
+        </template>
+
+        <div class="slds-grid slds-wrap slds-grid_align-spread slds-grid_vertical-align-center slds-m-top_medium">
+            <div class={doaClass}>
+                <lightning-icon icon-name="utility:approval" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                <span><strong>{tierLabel}</strong> · {approverText}</span>
+            </div>
+            <div class="slds-text-heading_medium">
+                Total <lightning-formatted-number value={total} format-style="currency"></lightning-formatted-number>
+            </div>
+        </div>
+
+        <div class="slds-m-top_medium slds-text-align_right">
+            <lightning-button label="Save as Draft" onclick={saveDraft} disabled={saving} class="slds-m-right_x-small"></lightning-button>
+            <lightning-button variant="brand" label="Save and Submit for Approval" onclick={saveSubmit} disabled={saving}></lightning-button>
+        </div>
+        <template lwc:if={saving}><lightning-spinner alternative-text="Saving"></lightning-spinner></template>
+    </div>
+</template>
