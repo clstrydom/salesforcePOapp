@@ -2,6 +2,8 @@ import SwiftUI
 
 struct MainTabView: View {
     @Environment(AppSession.self) private var session
+    @Environment(SyncEngine.self) private var sync
+    @Environment(\.scenePhase) private var scenePhase
     @State private var approvalCount = 0
 
     var body: some View {
@@ -21,7 +23,19 @@ struct MainTabView: View {
         .task(id: session.ordersVersion) {
             if let pending = try? await PurchasingAPI.shared.ordersToApprove() {
                 approvalCount = pending.count
+            } else if let cached = session.cached([PurchaseOrder].self, "orders-toApprove") {
+                approvalCount = cached.count
             }
+        }
+        // Send queued POs whenever the app comes back to the foreground.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await sync.syncNow() } }
+        }
+        // A queued PO reached Salesforce: refresh lists.
+        .onChange(of: sync.syncedVersion) { _, _ in session.ordersChanged() }
+        // Back online: refresh suppliers/products and lists.
+        .onChange(of: sync.isOnline) { _, online in
+            if online { Task { await session.reload(); session.ordersChanged() } }
         }
         .overlay(alignment: .top) {
             if let error = session.loadError {

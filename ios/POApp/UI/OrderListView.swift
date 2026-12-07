@@ -3,7 +3,9 @@ import SwiftUI
 /// All POs or the user's own, with search and a button to raise a new PO.
 struct OrderListView: View {
     @Environment(AppSession.self) private var session
+    @Environment(SyncEngine.self) private var sync
     @State private var view: OrderView = .mine
+    @State private var cachedAt: Date?
     @State private var orders: [PurchaseOrder] = []
     @State private var search = ""
     @State private var loading = false
@@ -34,14 +36,22 @@ struct OrderListView: View {
             if let error {
                 Section { Text(error).foregroundStyle(.red).font(.footnote) }
             }
+            if !sync.pending.isEmpty {
+                Section("Raised on this device, waiting to sync") {
+                    ForEach(sync.pending) { item in
+                        PendingOrderRow(item: item)
+                    }
+                }
+            }
             Section {
+                if let cachedAt { CachedNote(date: cachedAt) }
                 ForEach(filtered) { po in
                     NavigationLink(value: po.id) { OrderRow(po: po) }
                 }
             }
         }
         .overlay {
-            if !loading && orders.isEmpty && error == nil {
+            if !loading && orders.isEmpty && error == nil && sync.pending.isEmpty {
                 ContentUnavailableView(
                     "No purchase orders",
                     systemImage: "doc.text",
@@ -51,10 +61,12 @@ struct OrderListView: View {
         .navigationTitle("Purchase Orders")
         .navigationDestination(for: String.self) { OrderDetailView(orderId: $0) }
         .navigationDestination(item: $openOrderId) { OrderDetailView(orderId: $0) }
+        .safeAreaInset(edge: .top, spacing: 0) { SyncBanner() }
         .searchable(text: $search, prompt: "PO number, supplier or status")
         .refreshable { await load() }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { AccountBadge() }
+            ToolbarItem(placement: .topBarTrailing) { SyncStatusButton() }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showNew = true } label: { Image(systemName: "plus") }
                     .accessibilityLabel("New purchase order")
@@ -63,7 +75,7 @@ struct OrderListView: View {
         .sheet(isPresented: $showNew) {
             NewOrderView { created in
                 session.ordersChanged()
-                openOrderId = created.id
+                if let created { openOrderId = created.id }
             }
         }
         .task(id: "\(view.rawValue)-\(session.ordersVersion)") { await load() }
@@ -73,7 +85,11 @@ struct OrderListView: View {
         loading = true
         defer { loading = false }
         do {
-            orders = try await PurchasingAPI.shared.orders(view: view)
+            let result = try await session.fetch("orders-\(view.rawValue)") {
+                try await PurchasingAPI.shared.orders(view: view)
+            }
+            orders = result.value
+            cachedAt = result.fromCache
             error = nil
         } catch {
             self.error = error.localizedDescription
@@ -101,6 +117,33 @@ struct OrderRow: View {
             }
             if let tier = po.doaTier {
                 Text(tier).font(.caption).foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+/// A PO in the outbox, shown in the Orders list until it reaches Salesforce.
+struct PendingOrderRow: View {
+    let item: PendingOrder
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("New PO").font(.headline).foregroundStyle(.secondary)
+                Spacer()
+                Text(Fmt.money(item.total)).font(.headline).monospacedDigit()
+            }
+            HStack {
+                Text(item.supplierName).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                Spacer()
+                Label(item.state == .failed ? "Sync failed" : "Waiting to sync",
+                      systemImage: item.state == .failed ? "exclamationmark.triangle.fill" : "clock")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(item.state == .failed ? .red : .orange)
+            }
+            if let error = item.lastError {
+                Text(error).font(.caption).foregroundStyle(.red).lineLimit(2)
             }
         }
         .padding(.vertical, 2)

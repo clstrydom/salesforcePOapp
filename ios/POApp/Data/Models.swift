@@ -4,14 +4,14 @@ import Foundation
 // The server serialises with suppressApexObjectNulls, so every field that can
 // be null is optional here.
 
-struct CurrentUser: Decodable {
+struct CurrentUser: Codable {
     let id: String
     let name: String
     let doaLevel: Int
     let allowSelfApproval: Bool?
 }
 
-struct DoaTier: Decodable, Identifiable {
+struct DoaTier: Codable, Identifiable {
     let level: Int
     let label: String
     let minAmount: Decimal?
@@ -23,7 +23,7 @@ struct DoaTier: Decodable, Identifiable {
     }
 }
 
-struct DoaUser: Decodable, Identifiable {
+struct DoaUser: Codable, Identifiable {
     let id: String
     let name: String
     let title: String?
@@ -31,7 +31,7 @@ struct DoaUser: Decodable, Identifiable {
     let managerName: String?
 }
 
-struct DoaTable: Decodable {
+struct DoaTable: Codable {
     let tiers: [DoaTier]
     let users: [DoaUser]
 
@@ -41,7 +41,7 @@ struct DoaTable: Decodable {
     }
 }
 
-struct Supplier: Decodable, Identifiable, Hashable {
+struct Supplier: Codable, Identifiable, Hashable {
     let id: String
     let name: String
     let code: String?
@@ -58,7 +58,7 @@ struct Supplier: Decodable, Identifiable, Hashable {
     }
 }
 
-struct Product: Decodable, Identifiable, Hashable {
+struct Product: Codable, Identifiable, Hashable {
     let id: String
     let name: String
     let code: String?
@@ -94,7 +94,7 @@ enum POStatus: String, CaseIterable {
     case cancelled = "Cancelled"
 }
 
-struct PurchaseOrder: Decodable, Identifiable, Hashable {
+struct PurchaseOrder: Codable, Identifiable, Hashable {
     let id: String
     let name: String
     let externalId: String?
@@ -123,7 +123,7 @@ struct PurchaseOrder: Decodable, Identifiable, Hashable {
 }
 
 /// Body for POST /v1/purchase-orders. Nil fields are left out of the JSON.
-struct NewPurchaseOrder: Encodable {
+struct NewPurchaseOrder: Codable {
     var externalId: String
     var supplierId: String
     var expectedDeliveryDate: String?
@@ -143,6 +143,12 @@ struct APIErrorBody: Decodable {
 struct SalesforceErrorBody: Decodable {
     let errorCode: String?
     let message: String?
+}
+
+/// The request could not reach Salesforce (no connection, timeout...).
+struct OfflineError: LocalizedError {
+    var underlying: String?
+    var errorDescription: String? { "You're offline. Salesforce couldn't be reached." }
 }
 
 struct APIError: LocalizedError {

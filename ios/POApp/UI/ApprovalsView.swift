@@ -5,7 +5,9 @@ import SwiftUI
 /// approve action when the user's level is clearly too low.
 struct ApprovalsView: View {
     @Environment(AppSession.self) private var session
+    @Environment(SyncEngine.self) private var sync
     @Binding var count: Int
+    @State private var cachedAt: Date?
     @State private var orders: [PurchaseOrder] = []
     @State private var loading = false
     @State private var error: String?
@@ -25,17 +27,24 @@ struct ApprovalsView: View {
             if let error {
                 Section { Text(error).foregroundStyle(.red).font(.footnote) }
             }
-            Section("Waiting for you") {
+            Section {
+                if let cachedAt { CachedNote(date: cachedAt) }
+                if !sync.isOnline && !orders.isEmpty {
+                    Label("Approving and rejecting need a connection.", systemImage: "wifi.slash")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
                 ForEach(orders) { po in
                     NavigationLink(value: po.id) { OrderRow(po: po) }
                         .swipeActions(edge: .trailing) {
+                            if sync.isOnline {
                             Button { decision = Decision(po: po, approve: false) } label: {
                                 Label("Reject", systemImage: "xmark")
                             }
                             .tint(.red)
+                            }
                         }
                         .swipeActions(edge: .leading) {
-                            if canApprove(po) {
+                            if sync.isOnline && canApprove(po) {
                                 Button { decision = Decision(po: po, approve: true) } label: {
                                     Label("Approve", systemImage: "checkmark")
                                 }
@@ -43,6 +52,8 @@ struct ApprovalsView: View {
                             }
                         }
                 }
+            } header: {
+                Text("Waiting for you")
             }
         }
         .overlay {
@@ -55,7 +66,11 @@ struct ApprovalsView: View {
         }
         .navigationTitle("Approvals")
         .navigationDestination(for: String.self) { OrderDetailView(orderId: $0) }
-        .toolbar { ToolbarItem(placement: .topBarLeading) { AccountBadge() } }
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { AccountBadge() }
+            ToolbarItem(placement: .topBarTrailing) { SyncStatusButton() }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) { SyncBanner() }
         .refreshable { await load() }
         .task(id: session.ordersVersion) { await load() }
         .sheet(item: $decision) { d in
@@ -72,7 +87,11 @@ struct ApprovalsView: View {
         loading = true
         defer { loading = false }
         do {
-            orders = try await PurchasingAPI.shared.ordersToApprove()
+            let result = try await session.fetch("orders-toApprove") {
+                try await PurchasingAPI.shared.ordersToApprove()
+            }
+            orders = result.value
+            cachedAt = result.fromCache
             count = orders.count
             error = nil
         } catch {

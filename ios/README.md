@@ -10,6 +10,11 @@ top of the same Apex REST API as the React UI.
 - **New PO**: pick a supplier, add lines (catalogue product with its list price, or free text), live total and DOA tier preview, save as draft or submit straight away. Creates are idempotent (`externalId`), so a retry never makes a second PO.
 - **Approvals** tab: POs waiting on you, with a badge count. Approve or reject by swipe or from the detail screen, with comments. Approve is only offered when your DOA level covers the PO; the server enforces it regardless.
 - Lifecycle buttons: submit, back to draft, mark ordered, mark received, cancel.
+- **Offline**: raise a PO with no connection. It is saved on the device (outbox) and sent automatically when the network returns, when the app comes to the foreground, or on "Sync now". Lists, PO details, suppliers, products and the DOA table are cached per user, so the app opens and browses offline (with a "saved data from ..." note). A banner shows Offline / waiting / syncing / failed; the cloud icon opens a Sync screen with every queued PO, its state, attempts and Salesforce's error message, plus Retry and Discard. Approvals and status changes need a connection.
+
+### How sync works
+
+Queued POs go through the same `POST /v1/purchase-orders` call as online ones, so DOA routing and validation run in one Salesforce transaction. Each PO carries a fixed `externalId`; the endpoint is idempotent on it, so a retry after a dropped connection can never create a duplicate. A failure with no HTTP answer (offline, timeout) leaves the PO waiting; an answer that refuses the PO (validation, no approver with enough DOA) marks it failed with the message and it waits for Retry or Discard. MobileSync/SmartStore weren't used because they sync records one by one, which would bypass the API's single-transaction create + submit.
 
 ## Build
 

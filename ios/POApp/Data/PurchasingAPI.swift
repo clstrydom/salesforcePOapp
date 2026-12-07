@@ -83,7 +83,10 @@ final class PurchasingAPI {
             #if DEBUG
             print("PurchasingAPI \(method.rawValue) \(path) failed:\n\(String(describing: error))")
             #endif
+            if Self.isConnectivity(error) { throw OfflineError() }
             throw Self.readable(error)
+        } catch let error as URLError {
+            throw OfflineError(underlying: error.localizedDescription)
         }
 
         let data = response.asData()
@@ -91,6 +94,16 @@ final class PurchasingAPI {
             throw APIError(message: message)
         }
         return try decoder.decode(T.self, from: data)
+    }
+
+    /// True when the request never got an HTTP answer: no network, DNS or TLS
+    /// failure, timeout, connection lost. Such requests are safe to retry later.
+    static func isConnectivity(_ error: RestClientError) -> Bool {
+        guard case let .apiFailed(_, underlying, urlResponse) = error, urlResponse == nil else { return false }
+        let ns = underlying as NSError
+        if ns.domain == NSURLErrorDomain { return true }
+        if let inner = ns.userInfo[NSUnderlyingErrorKey] as? NSError, inner.domain == NSURLErrorDomain { return true }
+        return false
     }
 
     /// Turns an SDK error into the server's own message where there is one:

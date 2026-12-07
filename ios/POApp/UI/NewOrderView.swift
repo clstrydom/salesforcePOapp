@@ -3,9 +3,11 @@ import SwiftUI
 /// Raise a PO: pick a supplier, add lines (catalogue product or free text),
 /// see the total and which DOA tier it lands in, then save as draft or submit.
 struct NewOrderView: View {
-    var onCreated: (PurchaseOrder) -> Void
+    /// Called with the created PO, or nil when it was queued to sync later.
+    var onCreated: (PurchaseOrder?) -> Void
 
     @Environment(AppSession.self) private var session
+    @Environment(SyncEngine.self) private var sync
     @Environment(\.dismiss) private var dismiss
 
     // One id per form, so a retried save never creates a second PO.
@@ -75,6 +77,14 @@ struct NewOrderView: View {
                         .lineLimit(2...6)
                 }
 
+                if !sync.isOnline {
+                    Section {
+                        Label("You're offline. The PO will be saved on this device and sent to Salesforce automatically when you're back online.",
+                              systemImage: "wifi.slash")
+                            .font(.footnote)
+                    }
+                }
+
                 Section {
                     Toggle("Submit for approval now", isOn: $submitNow)
                 } footer: {
@@ -95,13 +105,20 @@ struct NewOrderView: View {
                     if saving {
                         ProgressView()
                     } else {
-                        Button(submitNow ? "Submit" : "Save") { Task { await save() } }
+                        Button(sync.isOnline ? (submitNow ? "Submit" : "Save") : "Save offline") { Task { await save() } }
                             .disabled(!canSave)
                     }
                 }
             }
             .interactiveDismissDisabled(saving)
             .task { if session.suppliers.isEmpty { await session.reload() } }
+            .overlay {
+                if session.suppliers.isEmpty && !sync.isOnline {
+                    ContentUnavailableView("No suppliers on this device", systemImage: "wifi.slash",
+                        description: Text("Connect once so the app can download suppliers and products, then you can raise POs offline."))
+                        .background(.background)
+                }
+            }
         }
     }
 
@@ -124,13 +141,24 @@ struct NewOrderView: View {
             notes: notes.trimmed.nilIfEmpty,
             lines: validLines.map { $0.apiLine(poExternalId: externalId) },
             submitForApproval: submitNow)
+        guard sync.isOnline else { return queue(body, supplier: supplier) }
         do {
             let created = try await PurchasingAPI.shared.create(body)
             onCreated(created)
             dismiss()
+        } catch is OfflineError {
+            // Lost the connection while saving: keep it for later. Same
+            // externalId, so it can't be created twice if the first call landed.
+            queue(body, supplier: supplier)
         } catch {
             self.error = error.localizedDescription
         }
+    }
+
+    private func queue(_ body: NewPurchaseOrder, supplier: Supplier) {
+        sync.enqueue(body, supplierName: supplier.name, total: total)
+        onCreated(nil)
+        dismiss()
     }
 }
 

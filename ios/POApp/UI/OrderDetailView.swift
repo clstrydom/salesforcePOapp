@@ -6,7 +6,9 @@ struct OrderDetailView: View {
     let orderId: String
 
     @Environment(AppSession.self) private var session
+    @Environment(SyncEngine.self) private var sync
     @State private var po: PurchaseOrder?
+    @State private var cachedAt: Date?
     @State private var error: String?
     @State private var sheet: DecisionSheet.Kind?
     @State private var working = false
@@ -54,6 +56,7 @@ struct OrderDetailView: View {
                     Spacer()
                     StatusBadge(status: po.status)
                 }
+                if let cachedAt { CachedNote(date: cachedAt) }
             }
 
             if let error {
@@ -122,6 +125,12 @@ struct OrderDetailView: View {
     private func actionSection(_ po: PurchaseOrder) -> some View {
         let status = po.statusValue
         let me = session.me
+        if !sync.isOnline {
+            Section {
+                Label("You're offline. Approvals and status changes need a connection.", systemImage: "wifi.slash")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
         Section {
             if po.pendingWorkItemId != nil {
                 if po.canCurrentUserApprove == true {
@@ -171,11 +180,16 @@ struct OrderDetailView: View {
                 }
             }
         }
+        .disabled(!sync.isOnline)
     }
 
     private func load() async {
         do {
-            po = try await PurchasingAPI.shared.order(id: orderId)
+            let result = try await session.fetch("order-\(orderId)") {
+                try await PurchasingAPI.shared.order(id: orderId)
+            }
+            po = result.value
+            cachedAt = result.fromCache
             error = nil
         } catch {
             self.error = error.localizedDescription
