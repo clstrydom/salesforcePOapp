@@ -91,6 +91,14 @@ class SyncEngineTest {
         assertEquals(listOf("b", "a"), org.created.map { it.externalId })
     }
 
+    @Test fun `an unreadable answer is reported instead of crashing the app`() = runTest {
+        org.createAnswer = HttpAnswer(200, "<html>maintenance</html>")
+        val engine = engine()
+        engine.add("a")
+        advanceUntilIdle()
+        assertEquals(listOf(State.Failed), engine.states)
+    }
+
     @Test fun `an ended sign-in or a busy Salesforce leaves the PO waiting`() = runTest {
         for (status in listOf(401, 503)) {
             org.createAnswer = HttpAnswer(status, "")

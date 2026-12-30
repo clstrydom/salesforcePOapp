@@ -1,6 +1,7 @@
 package com.clstrydom.poapp.data
 
 import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonArray
@@ -65,7 +66,11 @@ class PurchasingApi(private val transport: Transport) {
     private suspend fun <T> send(type: DeserializationStrategy<T>, method: String, path: String, body: String?): T {
         val answer = transport.send(method, "/services/apexrest/v1/$path", body)
         return when (answer.status) {
-            in 200..299 -> PoJson.decodeFromString(type, answer.body)
+            in 200..299 -> try {
+                PoJson.decodeFromString(type, answer.body)
+            } catch (_: SerializationException) {
+                throw ApiException("Salesforce sent an answer this version of the app can't read.", answer.status)
+            }
             401 -> throw SessionEndedException()
             // Salesforce is busy or down for maintenance: not a verdict on the request.
             429, 502, 503, 504 -> throw OfflineException("Salesforce is unavailable right now. Try again in a few minutes.")

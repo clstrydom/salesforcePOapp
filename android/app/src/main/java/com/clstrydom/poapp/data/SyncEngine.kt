@@ -85,7 +85,9 @@ class SyncEngine(
     /** Saves the PO on the device before returning; throws if it can't be written. */
     fun enqueue(request: NewPurchaseOrder, supplierName: String, total: BigDecimal) {
         if (_state.value.pending.any { it.id == request.externalId }) return
-        setPending(_state.value.pending + PendingOrder(request, supplierName, total, createdAt = now()))
+        val pending = _state.value.pending + PendingOrder(request, supplierName, total, createdAt = now())
+        store.save(LocalStore.OUTBOX, OUTBOX_TYPE, pending)
+        _state.update { it.copy(pending = pending) }
         scope.launch { syncNow() }
     }
 
@@ -117,7 +119,7 @@ class SyncEngine(
                     val synced = SyncedOrder(created.id, created.name, created.supplierName ?: next.supplierName, now())
                     setPending(_state.value.pending.filterNot { it.id == next.id })
                     _state.update { it.copy(recentlySynced = (listOf(synced) + it.recentlySynced).take(10)) }
-                    store.save(SYNCED, SYNCED_TYPE, _state.value.recentlySynced)
+                    runCatching { store.save(SYNCED, SYNCED_TYPE, _state.value.recentlySynced) }
                     onSynced()
                 } catch (e: ApiException) {
                     edit(next.id) { it.copy(state = PendingOrder.State.Failed, lastError = e.message) }
@@ -141,7 +143,9 @@ class SyncEngine(
         setPending(_state.value.pending.map { if (it.id == id) change(it) else it })
 
     private fun setPending(pending: List<PendingOrder>) {
-        store.save(LocalStore.OUTBOX, OUTBOX_TYPE, pending)
+        // If the disk is full the file keeps the previous state. At worst a sent PO
+        // is sent again after a restart, which Salesforce answers with the same PO.
+        runCatching { store.save(LocalStore.OUTBOX, OUTBOX_TYPE, pending) }
         _state.update { it.copy(pending = pending) }
     }
 
