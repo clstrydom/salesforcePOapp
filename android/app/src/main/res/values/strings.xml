@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Purchase Orders</string>
+    <!-- Overrides of the Salesforce SDK's defaults: must be unique to this app. -->
+    <string name="account_type" translatable="false">com.clstrydom.poapp.login</string>
+    <string name="app_package" translatable="false">com.clstrydom.poapp</string>
+</resources>
