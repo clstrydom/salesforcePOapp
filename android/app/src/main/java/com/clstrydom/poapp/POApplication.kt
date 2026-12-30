@@ -16,5 +16,8 @@ class POApplication : Application() {
         // (only needed for Salesforce-hosted web views) and asks for web scopes
         // that the External Client App doesn't grant.
         SalesforceSDKManager.getInstance().useHybridAuthentication = false
+        // Debug builds would otherwise ask for notification permission at first launch,
+        // for the SDK's developer menu.
+        SalesforceSDKManager.getInstance().setIsDevSupportEnabled(false)
     }
 }
