@@ -17,6 +17,7 @@ on the same endpoints later.
 | Apps | `Purchasing` Lightning app. Its first tab, **PO Workspace**, hosts the React UI bundle `purchaseOrders` inside Lightning (LWC `purchaseOrdersHost` + `<lightning-ui-embedding>`), so the Salesforce header and nav stay visible. Object tabs, layouts and list views are there too. |
 | Access | Permission sets `Purchasing_User` and `Purchasing_Admin` |
 | Mobile | `ios/` SwiftUI app (Salesforce Mobile SDK), External Client App `PO_Mobile` for OAuth, see `ios/README.md` |
+| Android | `android/` Kotlin and Jetpack Compose app on the same API and External Client App, see `android/README.md` |
 | API | Apex REST `/services/apexrest/v1/purchase-orders/*` and `/v1/purchasing/*` (see class headers) |
 
 ### DOA tiers (defaults — edit in Setup › Custom Metadata Types › DOA Tier)

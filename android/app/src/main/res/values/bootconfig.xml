@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Per-org settings (dev org). The login host is in xml/servers.xml.
+     A consumer key is not a secret here (public client with PKCE); each org's
+     "PO Mobile" External Client App has its own. -->
+<resources>
+    <string name="remoteAccessConsumerKey" translatable="false">3MVG9FofAY6PhRtHnvXag9tCwJmUWJ9CaYxcWJNeByPSznEmhuHZIy_IERjqSqRONdQkVzJAfkJpTBOKMru2W</string>
+    <string name="oauthRedirectURI" translatable="false">poapp://oauth/callback</string>
+    <string-array name="oauthScopes" translatable="false">
+        <item>api</item>
+        <item>refresh_token</item>
+    </string-array>
+    <!-- The org's currency (Setup, Company Information). Amounts are shown in
+         this currency whatever the phone's region is. -->
+    <string name="po_currency" translatable="false">USD</string>
+</resources>
